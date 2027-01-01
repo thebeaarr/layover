@@ -1,0 +1,15 @@
+# Secrets / credentials (NEVER commit)
+keys/
+*.ovpn
+*_key
+*.pem
+id_rsa*
+id_ed25519*
+
+# Infra / tooling (not part of the writeup)
+share/
+chisel
+proxychains.conf
+
+# Logs / noise
+*.log

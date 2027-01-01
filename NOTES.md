@@ -142,6 +142,8 @@
 - Content discovery on `portal.international.htb` (curl, no nmap/ffuf on jumpbox):
   `/index.php -> 200`, **`/admin/ -> 302`** (→ `/admin/login`), `/miles/login.php -> 400`.
 - `/admin/login` = **Craft CMS** sign-in. Confirmed by: `X-Powered-By: Craft CMS`, `Set-Cookie: CraftSessionId`, `Set-Cookie: CRAFT_CSRF_TOKEN` (Yii serialized; real 40-char token is the inner `s:40` value — send as `X-CSRF-Token` with the cookie).
+
+![Craft CMS admin sign-in at portal.international.htb/admin/login](screenshots/01-craft-cms-admin-login.png)
 - `cpresources/...?v=1786387068` = asset build timestamp (~mid-2026) + bundle hashes, NOT the version. Version not exposed to anon (normal). Recent build ⇒ consistent with Craft 5.x.
 
 ### Craft CMS unauth RCE candidates (foothold target)
@@ -198,6 +200,12 @@
 - `ssh aporter@10.13.37.10` (pw `Skyp0rt_Relay!26`) → shell as aporter.
 - **user.txt = `1c50298bf364a1d76d5c160a812b539a`**
 - Cleanup TODO: `rm .../PwnController.php` on target.
+
+![Decrypt mail-relay password via PwnController → SSH aporter → user.txt](screenshots/02-lateral-decrypt-relaypw-userflag.png)
+
+> Flags rotate per spawn. The re-drive (2026-12-31 respawn, edge `10.129.247.82`) shows the Wi-Fi pivot and a new user.txt value `fd25bc5aef3f3094ac040c9c2d0aeac9`:
+>
+> ![Wi-Fi interfaces (wlan2 → 10.13.37.182) → SSH aporter@10.13.37.10 → user.txt](screenshots/03-wifi-pivot-ssh-aporter-userflag.png)
 
 ## Flags
 - [x] user.txt = 1c50298bf364a1d76d5c160a812b539a
@@ -268,6 +276,10 @@
   - `[+] wrote /etc/sudoers.d/aporter-pwn` → `[+] ROOT: uid=0(root)`
 - `sudo su` → `root@portal` → `cat /root/root.txt`.
 - **root.txt = `5f4cde2974457713ee0af4d2e305d04f`**. HTB banner: "You have solved Layover!" (rank #5058, 01 Jan 2027, 845 XP).
+
+![CVE-2026-34990 PoC: captured token → wrote sudoers → uid=0 → cat root.txt](screenshots/04-cups-cve-2026-34990-root.png)
+
+![HTB "You have solved Layover!" — rank #5058, 845 XP, 01 Jan 2027](screenshots/05-htb-layover-solved.png)
 - **CLEANUP DONE/TODO on target:** `rm /home/aporter/poc.py`; `rm /etc/sudoers.d/aporter-pwn`;
   `rm modules/htbairways/console/controllers/PwnController.php` (carried over from user.txt step).
 
